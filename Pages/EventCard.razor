@@ -1,0 +1,21 @@
+@code {
+    [Parameter]
+    public int Id { get; set; }
+    
+    [Parameter]
+    public string EventName { get; set; }
+
+    [Parameter]
+    public DateTime EventDate { get; set; }
+
+    [Parameter]
+    public string Location { get; set; }
+}
+
+<div class="card">
+    <div class="card-body">
+        <h3>@(!string.IsNullOrWhiteSpace(EventName) ? EventName : "Unnamed Event")</h3>
+        <p><strong>Date:</strong> @(EventDate != default ? EventDate.ToString("MMMM dd, yyyy") : "Date TBD")</p>
+        <p><strong>Location:</strong> @(!string.IsNullOrWhiteSpace(Location) ? Location : "Location TBD")</p>
+    </div>
+</div>

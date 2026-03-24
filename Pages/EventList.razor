@@ -1,0 +1,22 @@
+@page "/events"
+@using EventEaseApp.Models
+@using EventEaseApp.Services
+@inject IEventService EventService
+
+<h2>Upcoming Events</h2>
+
+<Virtualize Items="@events" Context="ev">
+    <div @key="ev">
+        <EventCard EventName="@ev.Name" EventDate="@ev.Date" Location="@ev.Location" />
+        <NavLink href="@($"/events/{ev.Id}")">View Details</NavLink>
+    </div>
+</Virtualize>
+
+@code {
+    private List<Event> events;
+
+    protected override void OnInitialized()
+    {
+        events = EventService.GetEvents();
+    }
+}

@@ -1,0 +1,27 @@
+@page "/events/{id:int}"
+@using EventEaseApp.Models
+@using EventEaseApp.Services
+@inject IEventService EventService
+
+@code {
+    [Parameter] public int Id { get; set; }
+    private Event? selectedEvent;
+
+    protected override void OnInitialized()
+    {
+        selectedEvent = EventService.GetEventById(Id);
+    }
+}
+
+@if (selectedEvent != null)
+{
+    <h2>@selectedEvent.Name</h2>
+    <p>Date: @selectedEvent.Date.ToString("MMMM dd, yyyy")</p>
+    <p>Location: @selectedEvent.Location</p>
+    <NavLink href="@($"/register/{Id}")">Register Now</NavLink>
+}
+else
+{
+    <p>Sorry, this event does not exist.</p>
+    <NavLink href="/events">Back to Events</NavLink>
+}

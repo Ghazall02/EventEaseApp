@@ -1,0 +1,54 @@
+@page "/register/{id:int}"
+@using EventEaseApp.Models
+@using System.ComponentModel.DataAnnotations
+@using EventEaseApp.Services
+@inject IEventService EventService
+@inject UserSessionService SessionService
+
+<h2>Register for Event @Id</h2>
+
+<EditForm Model="@registrationModel" OnValidSubmit="HandleValidSubmit">
+    <DataAnnotationsValidator />
+    <ValidationSummary />
+
+    <div class="mb-3">
+        <label>Name:</label>
+        <InputText @bind-Value="registrationModel.Name" class="form-control" />
+        <ValidationMessage For="@(() => registrationModel.Name)" />
+    </div>
+
+    <div class="mb-3">
+        <label>Email:</label>
+        <InputText @bind-Value="registrationModel.Email" class="form-control" />
+        <ValidationMessage For="@(() => registrationModel.Email)" />
+    </div>
+
+    <button type="submit" class="btn btn-primary">Submit</button>
+</EditForm>
+
+
+@code {
+    [Parameter] public int Id { get; set; }
+
+    private RegistrationModel registrationModel = new();
+
+    private void HandleValidSubmit()
+    {
+        SessionService.UserName = registrationModel.Name;
+        SessionService.UserEmail = registrationModel.Email;
+        SessionService.RegisteredEvents.Add(Id);
+        // ✅ Call attendance tracker
+        EventService.RegisterAttendance(Id, registrationModel.Name);
+        Console.WriteLine($"Session: {SessionService.UserName} registered for event {Id}");
+    }
+
+    public class RegistrationModel
+    {
+        [Required(ErrorMessage = "Name is required")]
+        public string Name { get; set; }
+
+        [Required(ErrorMessage = "Email is required")]
+        [EmailAddress(ErrorMessage = "Invalid email format")]
+        public string Email { get; set; }
+    }
+}
